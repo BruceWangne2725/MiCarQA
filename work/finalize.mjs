@@ -1,0 +1,13 @@
+import fs from "node:fs/promises";
+import {FileBlob, SpreadsheetFile} from "@oai/artifact-tool";
+const src="D:/source/Repos/MiCarQA/小米汽车答网友问.xlsx";
+const outPath="D:/source/Repos/MiCarQA/小米汽车答网友问_191-265微信链接版.xlsx";
+const wb=await SpreadsheetFile.importXlsx(await FileBlob.load(src));
+const sheet=wb.worksheets.getItem("Sheet1");
+sheet.getRange("C273").values=[["https://mp.weixin.qq.com/s/_2kC-fXw7UjneZSrsC9CVQ"]];
+const check=await wb.inspect({kind:"table",range:"Sheet1!A272:C273",include:"values",tableMaxRows:5,tableMaxCols:5});
+console.log(check.ndjson);
+const png=await wb.render({sheetName:"Sheet1",range:"A272:C273",scale:1.5,format:"png"});
+await fs.writeFile("work/verify_tail.png",new Uint8Array(await png.arrayBuffer()));
+const x=await SpreadsheetFile.exportXlsx(wb); await x.save(outPath);
+console.log(outPath);
